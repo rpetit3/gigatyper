@@ -1,0 +1,4 @@
+commands:
+  check: conda run -n gigatyper-dev bin/gigatyper --check
+  test: conda run -n gigatyper-dev python -m pytest tests/ -v
+allow: []

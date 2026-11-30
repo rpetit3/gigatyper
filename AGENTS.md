@@ -4,23 +4,23 @@ Wrapper around `mlst` that runs every scheme relevant to one sample and emits CD
 
 ## Commands
 
-Always use the repo env. `PYTHONNOUSERSITE=1` is required: `~/.local` contains a `rich_click` that shadows the env copy.
+Always use the repo env.
 
 ```bash
 conda env create -f environment.yml
 
-# tests (no mlst or network needed)
-PYTHONNOUSERSITE=1 conda run -n gigatyper-dev python -m pytest tests/ -v
+# unit tests (no mlst or network needed)
+conda run -n gigatyper-dev python -m pytest tests/ -v
 
 # dependency check and CLI
 conda run -n gigatyper-dev bin/gigatyper --check
 conda run -n gigatyper-dev bin/gigatyper --help
 
 # end-to-end with real mlst
-PYTHONNOUSERSITE=1 conda run -n gigatyper-dev bin/gigatyper --input tests/data/ecoli.fna.gz --silent
+conda run -n gigatyper-dev bin/gigatyper --input tests/data/ecoli.fna.gz --silent
 ```
 
-`README.md` is the user-facing manual; keep it in sync with behavior.
+`.contexted.yml` holds the `check` and `test` commands. Docs: `README.md` is the user manual, `llms.txt` is the file index, `CHANGELOG.md` is history. Keep all three in sync with behavior.
 
 ## Architecture
 
@@ -40,10 +40,11 @@ PYTHONNOUSERSITE=1 conda run -n gigatyper-dev bin/gigatyper --input tests/data/e
   - `SCHEME_DISPLAY_NAMES`: Pasteur, Achtman, Oxford
   - `GENUS_CORRECTIONS`: Escherichia and Enterobacter mis-detection
 - Version lives in the `VERSION` constant, `CHANGELOG.md`, and the README example log; bump all three together.
-- CI runs pytest only, on main push/pull request. No lint or type gate.
+- CI runs the full suite on main push and pull request. No lint or type gate.
 
 ## Tests
 
-- Function-level, mocking `subprocess.run` and `shutil.which`. They must not require `mlst`.
-- `tests/data/` is manual e2e input only; the suite does not read it.
+- Class-organized unit tests mock `subprocess.run` and `shutil.which`; they must not require `mlst`.
+- `test_cli_end_to_end` runs the real `mlst` against `tests/data/ecoli.fna.gz` and asserts the header, 8 columns per row, and both report strings.
 - `TestExecute` asserts `sys.exit` on a nonzero return code.
+- CI installs `mlst` and runs the full suite.

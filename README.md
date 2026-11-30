@@ -35,8 +35,6 @@ gigatyper --input ecoli.fna.gz > ecoli.txt
 
 ## Installation
 
-_Note: Bioconda install coming soon!_
-
 ```bash
 conda create -n gigatyper -c conda-forge -c bioconda gigatyper
 conda activate gigatyper
@@ -128,13 +126,15 @@ Results are printed to STDOUT in a tab-delimited format, with the following colu
 
 ## Testing
 
-Future Robert, this is how you run the tests with [pytest](https://docs.pytest.org/).
+The suite uses [pytest](https://docs.pytest.org/). Create a development environment with the runtime dependencies:
 
 ```bash
-conda install -n gigatyper pytest
-conda activate gigatyper
-pytest tests/ -v
+conda create -n gigatyper-dev -c conda-forge -c bioconda gigatyper pytest
+conda activate gigatyper-dev
+python -m pytest tests/ -v
 ```
+
+`test_cli_end_to_end` runs the real `mlst` against `tests/data/ecoli.fna.gz`; the remaining tests are unit-level and need no `mlst`.
 
 ## Acknowledgements
 

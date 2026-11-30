@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 import pytest
+from click.testing import CliRunner
 
 from conftest import gigatyper_mod
 
@@ -24,6 +25,8 @@ run_mlst = gigatyper_mod.run_mlst
 
 ADDITIONAL_SCHEMES = gigatyper_mod.ADDITIONAL_SCHEMES
 GENUS_CORRECTIONS = gigatyper_mod.GENUS_CORRECTIONS
+
+DATA = Path(__file__).resolve().parent / "data"
 
 
 # ---------------------------------------------------------------------------
@@ -363,3 +366,22 @@ class TestRunMlst:
         mock_exec.assert_called_once_with(
             ["mlst", "--full", "--threads", "2", "--scheme", "ecoli", "/tmp/test.fna"]
         )
+
+
+# ---------------------------------------------------------------------------
+# CLI end-to-end
+# ---------------------------------------------------------------------------
+def test_cli_end_to_end():
+    """Run the real mlst against a fixture and check the stdout contract."""
+    runner = CliRunner()
+    result = runner.invoke(
+        gigatyper_mod.gigatyper,
+        ["--input", str(DATA / "ecoli.fna.gz"), "--silent"],
+    )
+    assert result.exit_code == 0, result.output
+    lines = result.output.strip().splitlines()
+    assert lines[0] == "sample\tfile\tscheme\tst\tstatus\tscore\talleles\tformatted_report"
+    rows = [line.split("\t") for line in lines[1:]]
+    assert len(rows) == 2
+    assert all(len(row) == 8 for row in rows)
+    assert {row[7] for row in rows} == {"MLST_10_Achtman", "MLST_262_Pasteur"}

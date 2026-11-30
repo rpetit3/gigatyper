@@ -1,0 +1,23 @@
+# gigatyper
+
+> Run MLST against every scheme relevant to one sample and emit CDC ARLN-style reports.
+
+gigatyper wraps `mlst`: auto-detection picks the initial scheme, then every alternate scheme is run. One sample per invocation.
+
+## Documentation
+
+- [README.md](README.md): install, usage, output columns, testing
+- [CHANGELOG.md](CHANGELOG.md): version history
+- [AGENTS.md](AGENTS.md): agent context, architecture, invariants
+
+## Source
+
+- [bin/gigatyper](bin/gigatyper): the CLI, a single executable script
+- [tests/test_gigatyper.py](tests/test_gigatyper.py): unit tests and the e2e test
+- [tests/data/](tests/data/): FASTA fixtures for the e2e test
+
+## Commands
+
+- `gigatyper --input <fasta>`: auto-detect and run all relevant schemes
+- `gigatyper --input <fasta> --species "<Genus species>"`: run the schemes for a named species
+- `gigatyper --check`: verify `mlst` is on PATH

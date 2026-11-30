@@ -22,7 +22,7 @@ jobs:
           activate-environment: gigatyper
 
       - name: Install dependencies
-        run: conda install -y rich-click pytest
+        run: conda install -y mlst rich-click pytest
 
       - name: Run tests
         run: pytest tests/ -v
